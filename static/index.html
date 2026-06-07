@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulmoScan — Lung Cancer CT Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <h1>PulmoScan</h1>
+        <p>CT-Scan Lung Cancer Classifier</p>
+      </div>
+    </div>
+    <div class="status" id="status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">checking model…</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: upload + preview -->
+    <section class="panel panel-input">
+      <div class="panel-head">
+        <span class="panel-index">01</span>
+        <h2>Input Scan</h2>
+      </div>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a CT scan image">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden />
+        <div class="dropzone-empty" id="dropzoneEmpty">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="6" y="6" width="36" height="36" rx="3" />
+              <path d="M6 32l9-9 7 7 8-10 12 12" />
+              <circle cx="17" cy="17" r="3" />
+            </svg>
+          </div>
+          <p class="dropzone-title">Drop a CT scan here</p>
+          <p class="dropzone-sub">or click to browse · PNG / JPG / WEBP · max 8 MB</p>
+        </div>
+        <img id="preview" class="preview" alt="Selected CT scan preview" hidden />
+      </div>
+
+      <div class="actions">
+        <button id="analyzeBtn" class="btn btn-primary" disabled>
+          <span class="btn-label">Analyze Scan</span>
+        </button>
+        <button id="clearBtn" class="btn btn-ghost" disabled>Clear</button>
+      </div>
+    </section>
+
+    <!-- Right: results -->
+    <section class="panel panel-output">
+      <div class="panel-head">
+        <span class="panel-index">02</span>
+        <h2>Diagnosis Output</h2>
+      </div>
+
+      <div class="result-empty" id="resultEmpty">
+        <p>Awaiting analysis.</p>
+        <p class="muted">Results from four-class classification will appear here.</p>
+      </div>
+
+      <div class="result-loading" id="resultLoading" hidden>
+        <div class="loader"></div>
+        <p>Running inference…</p>
+      </div>
+
+      <div class="result-error" id="resultError" hidden>
+        <p id="errorText"></p>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="verdict">
+          <span class="verdict-label">Predicted class</span>
+          <h3 id="verdictClass">—</h3>
+          <p id="verdictDesc" class="verdict-desc"></p>
+          <div class="confidence">
+            <span>Confidence</span>
+            <strong id="confidenceVal">—</strong>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <span class="breakdown-label">Class probabilities</span>
+          <ul id="bars" class="bars"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Model: fine-tuned VGG-16 · 4 classes · 224×224 input</p>
+    <p class="disclaimer">Research &amp; educational use only — not a medical diagnostic device.</p>
+  </footer>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>
