@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Dokter - PulmoScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #0b0f19; font-family: 'IBM Plex Sans', sans-serif; }
+    .profile-container { background-color: #1a2235; padding: 40px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); width: 100%; max-width: 400px; text-align: center; }
+    .profile-avatar { font-size: 4.5rem; margin-bottom: 10px; background-color: #1e293b; height: 100px; width: 100px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+    .profile-container h2 { color: #ffffff; margin-top: 10px; margin-bottom: 5px; }
+    .profile-email { color: #94a3b8; margin-bottom: 30px; font-size: 0.95em; }
+    .btn-action { width: 100%; padding: 12px; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; margin-bottom: 20px; transition: background-color 0.2s; }
+    .btn-back { background-color: #334155; color: white; }
+    .btn-back:hover { background-color: #475569; }
+    .text-logout { color: #ef4444; text-decoration: none; font-weight: 500; font-size: 0.95em; cursor: pointer; display: inline-block; margin-top: 10px; }
+    .text-logout:hover { text-decoration: underline; color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <div class="profile-avatar">👨‍⚕️</div>
+    <h2 id="profileName">Memuat Nama...</h2>
+    <p id="profileEmail" class="profile-email">Memuat email...</p>
+    
+    <button class="btn-action btn-back" onclick="window.location.href='index.html'">← Kembali ke Scanner</button>
+    <a onclick="prosesLogout()" class="text-logout">Sign out</a>
+  </div>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser") || "Dokter Anonim";
+    document.getElementById("profileName").innerText = currentUser;
+    
+    const savedEmail = localStorage.getItem("email_" + currentUser);
+    if (savedEmail) {
+        document.getElementById("profileEmail").innerText = savedEmail;
+    } else {
+        const generatedEmail = currentUser.toLowerCase().replace(/[^a-z0-9]/g, '') + "@gmail.com";
+        document.getElementById("profileEmail").innerText = generatedEmail;
+    }
+
+    function prosesLogout() {
+      localStorage.removeItem("currentUser");
+      alert("Anda telah berhasil keluar dari sistem.");
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Pasien - PulmoScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body { background-color: #0b0f19; color: white; font-family: 'IBM Plex Sans', sans-serif; padding: 40px; }
+    .header-riwayat { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 20px; margin-bottom: 30px; }
+    .btn-back { background-color: #334155; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 500; }
+    .btn-back:hover { background-color: #475569; }
+    table { width: 100%; border-collapse: collapse; background-color: #1a2235; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+    th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid #334155; }
+    th { background-color: #1e293b; color: #94a3b8; font-weight: 600; }
+    tr:hover { background-color: #27354c; }
+    .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+    .badge-normal { background-color: #10b981; color: white; }
+    .badge-cancer { background-color: #ef4444; color: white; }
+    .user-info { color: #3b82f6; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="header-riwayat">
+    <div>
+      <h2>📋 Database Riwayat CT Scan Pasien</h2>
+      <p style="color: #94a3b8; margin-top: 5px;">Menampilkan data milik: <span id="displayUser" class="user-info">Memuat...</span></p>
+    </div>
+    <button class="btn-back" onclick="window.location.href='index.html'">← Kembali ke Scanner</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>Username Dokter</th>
+        <th>Tanggal CT Scan</th>
+        <th>ID Pasien</th>
+        <th>Hasil Diagnosis (Kelas)</th>
+      </tr>
+    </thead>
+    <tbody id="historyTableBody">
+      </tbody>
+  </table>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser") || "Dokter Anonim";
+    document.getElementById("displayUser").innerText = currentUser;
+
+    let history = JSON.parse(localStorage.getItem('scanHistory'));
+
+    if (!history) {
+      history = [
+        {username: currentUser, tanggal: "08 Juni 2026, 09:15 WIB", patientId: "PS-837192", hasil: "Normal"},
+        {username: "Dr. Luthfan", tanggal: "05 Juni 2026, 10:05 WIB", patientId: "PS-102934", hasil: "Squamous Cell Carcinoma"},
+        {username: currentUser, tanggal: "01 Juni 2026, 11:20 WIB", patientId: "PS-551029", hasil: "Adenocarcinoma"}
+      ];
+      localStorage.setItem('scanHistory', JSON.stringify(history));
+    }
+
+    const tbody = document.getElementById("historyTableBody");
+    
+    const myHistory = history.filter(item => item.username === currentUser);
+
+    if (myHistory.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 30px;">Belum ada riwayat scan paru-paru yang Anda lakukan.</td></tr>`;
+    } else {
+      let rows = "";
+      myHistory.forEach((item, index) => {
+        let badgeClass = item.hasil.toLowerCase() === "normal" ? "badge-normal" : "badge-cancer";
+        rows += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${item.username}</td>
+            <td>${item.tanggal}</td>
+            <td>${item.patientId}</td>
+            <td><span class="badge ${badgeClass}">${item.hasil}</span></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+  </script>
+</body>
+</html>
