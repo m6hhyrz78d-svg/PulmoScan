@@ -1,3 +1,13 @@
+---
+title: PulmoScan
+emoji: 🫁
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # PulmoScan — Lung Cancer CT-Scan Classifier
 
 A web application that classifies lung CT-scan images into four classes
