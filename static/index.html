@@ -24,10 +24,14 @@
       <span class="status-dot" id="statusDot"></span>
       <span id="statusText">checking model…</span>
     </div>
+
+    <div class="nav-menu" style="float: right; margin-top: 15px;">
+      <button onclick="window.location.href='riwayat.html'" class="btn-secondary" style="margin-right: 10px;">📋 Riwayat Pasien</button>
+      <button onclick="window.location.href='profil.html'" class="btn-primary">👤 Profil</button>
+    </div>
   </header>
 
   <main class="workspace">
-    <!-- Left: upload + preview -->
     <section class="panel panel-input">
       <div class="panel-head">
         <span class="panel-index">01</span>
@@ -58,7 +62,6 @@
       </div>
     </section>
 
-    <!-- Right: results -->
     <section class="panel panel-output">
       <div class="panel-head">
         <span class="panel-index">02</span>
@@ -95,6 +98,12 @@
           <ul id="bars" class="bars"></ul>
         </div>
       </div>
+
+      <div id="pdf-download-section" style="margin-top: 20px; text-align: center;">
+        <button onclick="showFutureFeature('Unduh Laporan Diagnosis (PDF)')" class="btn-action" style="background-color: #d9534f; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
+           📄 Unduh Laporan PDF
+        </button>
+      </div>
     </section>
   </main>
 
@@ -104,5 +113,54 @@
   </footer>
 
   <script src="/js/script.js"></script>
+
+  <script>
+    function showFutureFeature(featureName) {
+        alert("Fitur [" + featureName + "] sedang dalam tahap pengembangan dan dijadwalkan untuk rilis pada iterasi Sprint berikutnya.");
+    }
+
+    // Ambil nama user yang login, jika tidak ada pakai "Dokter Anonim"
+    const namaDokter = localStorage.getItem("currentUser") || "Dokter Anonim";
+
+    // Script "Pengintai" untuk melihat kapan hasil prediksi muncul
+    const targetNode = document.getElementById('verdictClass');
+    let waktuSaveTerakhir = 0;
+
+    if (targetNode) {
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          const hasilKelas = targetNode.innerText.trim();
+          
+          // Jika hasilnya bukan garis putus-putus dan bukan kosong
+          if (hasilKelas !== "—" && hasilKelas !== "") {
+            
+            // Cegah penyimpanan ganda dalam waktu berdekatan (kurang dari 2 detik)
+            let sekarang = Date.now();
+            if (sekarang - waktuSaveTerakhir < 2000) return;
+            waktuSaveTerakhir = sekarang;
+
+            // Buat data riwayat baru
+            const patientId = "PS-" + Math.floor(100000 + Math.random() * 900000);
+            const now = new Date();
+            const tgl = now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + " WIB";
+
+            let history = JSON.parse(localStorage.getItem('scanHistory')) || [];
+            
+            // Masukkan data baru ke urutan teratas
+            history.unshift({
+              username: namaDokter,
+              tanggal: tgl,
+              patientId: patientId,
+              hasil: hasilKelas
+            });
+
+            // Simpan kembali ke memori browser
+            localStorage.setItem('scanHistory', JSON.stringify(history));
+          }
+        });
+      });
+      observer.observe(targetNode, { childList: true, characterData: true, subtree: true });
+    }
+  </script>
 </body>
 </html>
